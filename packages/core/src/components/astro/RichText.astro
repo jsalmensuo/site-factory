@@ -1,0 +1,51 @@
+---
+/**
+ * RichText.astro
+ * packages/core/src/components/astro/RichText.astro
+ *
+ * Simple section — renders a title and freeform HTML content string.
+ */
+
+import type { RichTextSection } from '../../lib/schema'
+import Section   from '../../layouts/Section.astro'
+import Container from '../../layouts/Container.astro'
+
+interface Props {
+  section: RichTextSection
+}
+
+const { section }        = Astro.props
+const { title, content, layout } = section
+
+const resolvedLayout = layout ?? {
+  type:      'stack' as const,
+  minHeight: 'auto'  as const,
+  gap:       'default' as const,
+  align:     'start' as const,
+}
+---
+
+<Section background={{ type: 'none' }} layout={resolvedLayout}>
+  <Container>
+    <div class:list={['richtext', `richtext--${resolvedLayout.align}`]}>
+      {title && <h2 class="richtext-title">{title}</h2>}
+      <div class="richtext-content" set:html={content} />
+    </div>
+  </Container>
+</Section>
+
+<style>
+  .richtext         { display: flex; flex-direction: column; gap: var(--space-lg); max-width: var(--max-width-prose); }
+  .richtext--center { align-self: center; }
+  .richtext--end    { align-self: flex-end; }
+
+  .richtext-title { font-size: var(--text-h2); color: var(--color-text); margin: 0; }
+
+  .richtext-content { font-size: var(--text-body); color: var(--color-text); line-height: var(--leading-body); }
+  .richtext-content h2 { font-size: var(--text-h2); margin: var(--space-lg) 0 var(--space-sm); }
+  .richtext-content h3 { font-size: var(--text-h3); margin: var(--space-md) 0 var(--space-sm); }
+  .richtext-content p  { margin: 0 0 var(--space-md); }
+  .richtext-content a  { color: var(--color-primary); }
+  .richtext-content ul,
+  .richtext-content ol { padding-left: var(--space-lg); margin: 0 0 var(--space-md); }
+</style>

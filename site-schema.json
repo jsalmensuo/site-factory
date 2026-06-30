@@ -1,0 +1,1282 @@
+{
+  "$ref": "#/definitions/SiteConfig",
+  "definitions": {
+    "SiteConfig": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "string",
+          "const": "1.0"
+        },
+        "business": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "tagline": {
+              "type": "string"
+            },
+            "phone": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "address": {
+              "type": "object",
+              "properties": {
+                "street": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "postcode": {
+                  "type": "string"
+                },
+                "country": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2
+                }
+              },
+              "required": [
+                "street",
+                "city",
+                "postcode",
+                "country"
+              ],
+              "additionalProperties": false
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                },
+                "lng": {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                }
+              },
+              "required": [
+                "lat",
+                "lng"
+              ],
+              "additionalProperties": false
+            },
+            "hours": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "type": "string"
+                  },
+                  "open": {
+                    "type": "string"
+                  },
+                  "close": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "days",
+                  "open",
+                  "close"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "social": {
+              "type": "object",
+              "properties": {
+                "facebook": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "instagram": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "url"
+          ],
+          "additionalProperties": false
+        },
+        "theme": {
+          "type": "object",
+          "properties": {
+            "primaryColor": {
+              "type": "string"
+            },
+            "accentColor": {
+              "type": "string"
+            },
+            "textColor": {
+              "type": "string",
+              "default": "#111111"
+            },
+            "bgColor": {
+              "type": "string",
+              "default": "#ffffff"
+            },
+            "fontHeading": {
+              "type": "string",
+              "default": "Inter"
+            },
+            "fontBody": {
+              "type": "string",
+              "default": "Inter"
+            },
+            "typeScale": {
+              "type": "string",
+              "enum": [
+                "compact",
+                "default",
+                "large"
+              ],
+              "default": "default"
+            },
+            "radius": {
+              "type": "string",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg"
+              ],
+              "default": "md"
+            },
+            "density": {
+              "type": "string",
+              "enum": [
+                "tight",
+                "default",
+                "loose"
+              ],
+              "default": "default"
+            },
+            "shadow": {
+              "type": "string",
+              "enum": [
+                "none",
+                "sm",
+                "md",
+                "lg"
+              ],
+              "default": "sm"
+            },
+            "borderWidth": {
+              "type": "string",
+              "enum": [
+                "none",
+                "thin",
+                "medium",
+                "thick"
+              ],
+              "default": "thin"
+            }
+          },
+          "required": [
+            "primaryColor"
+          ],
+          "additionalProperties": false
+        },
+        "nav": {
+          "type": "object",
+          "properties": {
+            "logo": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "href": {
+                      "type": "string",
+                      "default": "/"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "image"
+                    },
+                    "src": {
+                      "type": "string"
+                    },
+                    "alt": {
+                      "type": "string"
+                    },
+                    "href": {
+                      "type": "string",
+                      "default": "/"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "src",
+                    "alt"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "layout": {
+              "type": "string",
+              "enum": [
+                "links-left",
+                "links-center",
+                "links-right"
+              ],
+              "default": "links-right"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "href": {
+                    "type": "string"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "email",
+                      "maps"
+                    ]
+                  }
+                },
+                "required": [
+                  "label"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "cta": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "phone",
+                    "email",
+                    "maps"
+                  ]
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "outline",
+                    "ghost"
+                  ],
+                  "default": "primary"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "links"
+          ],
+          "additionalProperties": false
+        },
+        "footer": {
+          "type": "object",
+          "properties": {
+            "columns": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "brand"
+                      },
+                      "heading": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "nav"
+                      },
+                      "heading": {
+                        "type": "string"
+                      },
+                      "links": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "#/definitions/SiteConfig/properties/nav/properties/links/items"
+                        }
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "links"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "contact"
+                      },
+                      "heading": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "hours"
+                      },
+                      "heading": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "cta"
+                      },
+                      "heading": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "button": {
+                        "$ref": "#/definitions/SiteConfig/properties/nav/properties/cta"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "button"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "text"
+                      },
+                      "heading": {
+                        "type": "string"
+                      },
+                      "content": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "content"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 4
+            },
+            "bottomBar": {
+              "type": "object",
+              "properties": {
+                "copyright": {
+                  "type": "string"
+                },
+                "showSocial": {
+                  "type": "boolean",
+                  "default": false
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/SiteConfig/properties/nav/properties/links/items"
+                  },
+                  "default": []
+                }
+              },
+              "additionalProperties": false,
+              "default": {
+                "showSocial": false,
+                "links": []
+              }
+            }
+          },
+          "required": [
+            "columns"
+          ],
+          "additionalProperties": false
+        },
+        "seo": {
+          "type": "object",
+          "properties": {
+            "titleTemplate": {
+              "type": "string",
+              "default": "{pageTitle} — {businessName}"
+            },
+            "defaultDescription": {
+              "type": "string",
+              "minLength": 120,
+              "maxLength": 160
+            },
+            "canonicalBase": {
+              "type": "string",
+              "format": "uri"
+            },
+            "locale": {
+              "type": "string",
+              "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+            },
+            "og": {
+              "type": "object",
+              "properties": {
+                "image": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "imageAlt": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "imageWidth": {
+                  "type": "number",
+                  "const": 1200,
+                  "default": 1200
+                },
+                "imageHeight": {
+                  "type": "number",
+                  "const": 630,
+                  "default": 630
+                }
+              },
+              "required": [
+                "image",
+                "imageAlt"
+              ],
+              "additionalProperties": false
+            },
+            "jsonLd": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "LocalBusiness"
+                    },
+                    "priceRange": {
+                      "type": "string",
+                      "enum": [
+                        "€",
+                        "€€",
+                        "€€€",
+                        "€€€€"
+                      ]
+                    },
+                    "aggregateRating": {
+                      "type": "object",
+                      "properties": {
+                        "ratingValue": {
+                          "type": "string"
+                        },
+                        "reviewCount": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ratingValue",
+                        "reviewCount"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "Restaurant"
+                    },
+                    "servesCuisine": {
+                      "type": "string"
+                    },
+                    "priceRange": {
+                      "type": "string",
+                      "enum": [
+                        "€",
+                        "€€",
+                        "€€€",
+                        "€€€€"
+                      ]
+                    },
+                    "aggregateRating": {
+                      "type": "object",
+                      "properties": {
+                        "ratingValue": {
+                          "type": "string"
+                        },
+                        "reviewCount": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ratingValue",
+                        "reviewCount"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "servesCuisine"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "robots": {
+              "type": "object",
+              "properties": {
+                "index": {
+                  "type": "boolean",
+                  "default": true
+                },
+                "follow": {
+                  "type": "boolean",
+                  "default": true
+                }
+              },
+              "additionalProperties": false,
+              "default": {
+                "index": true,
+                "follow": true
+              }
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "google": {
+                  "type": "string"
+                },
+                "bing": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "defaultDescription",
+            "canonicalBase",
+            "locale",
+            "og",
+            "jsonLd"
+          ],
+          "additionalProperties": false
+        },
+        "pages": {
+          "type": "object",
+          "properties": {
+            "home": {
+              "type": "object",
+              "properties": {
+                "seo": {
+                  "type": "object",
+                  "properties": {
+                    "pageTitle": {
+                      "type": "string",
+                      "minLength": 5,
+                      "maxLength": 40
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 120,
+                      "maxLength": 160
+                    },
+                    "breadcrumbs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "default": []
+                    }
+                  },
+                  "required": [
+                    "pageTitle",
+                    "description"
+                  ],
+                  "additionalProperties": false
+                },
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "Hero"
+                          },
+                          "background": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "none"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "color"
+                                  },
+                                  "value": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "image"
+                                  },
+                                  "src": {
+                                    "type": "string"
+                                  },
+                                  "alt": {
+                                    "type": "string",
+                                    "default": ""
+                                  },
+                                  "action": {
+                                    "type": "string",
+                                    "enum": [
+                                      "og"
+                                    ]
+                                  },
+                                  "overlay": {
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 1,
+                                    "default": 0.4
+                                  },
+                                  "fit": {
+                                    "type": "string",
+                                    "enum": [
+                                      "cover",
+                                      "contain"
+                                    ],
+                                    "default": "cover"
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ],
+                            "default": {
+                              "type": "none"
+                            }
+                          },
+                          "layout": {
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "stack",
+                                  "split",
+                                  "grid"
+                                ],
+                                "default": "stack"
+                              },
+                              "minHeight": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "medium",
+                                  "compact",
+                                  "auto"
+                                ],
+                                "default": "auto"
+                              },
+                              "gap": {
+                                "type": "string",
+                                "enum": [
+                                  "tight",
+                                  "default",
+                                  "loose"
+                                ],
+                                "default": "default"
+                              },
+                              "align": {
+                                "type": "string",
+                                "enum": [
+                                  "start",
+                                  "center",
+                                  "end"
+                                ],
+                                "default": "center"
+                              }
+                            },
+                            "additionalProperties": false,
+                            "default": {
+                              "type": "stack",
+                              "minHeight": "full",
+                              "gap": "default",
+                              "align": "center"
+                            }
+                          },
+                          "columns": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "const": "content"
+                                    },
+                                    "headingLevel": {
+                                      "type": "string",
+                                      "enum": [
+                                        "h1",
+                                        "h2",
+                                        "h3",
+                                        "h4",
+                                        "h5",
+                                        "h6"
+                                      ],
+                                      "default": "h1"
+                                    },
+                                    "headline": {
+                                      "type": "string"
+                                    },
+                                    "subheadline": {
+                                      "type": "string"
+                                    },
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "cta": {
+                                      "$ref": "#/definitions/SiteConfig/properties/nav/properties/cta"
+                                    },
+                                    "textAlign": {
+                                      "type": "string",
+                                      "enum": [
+                                        "left",
+                                        "center",
+                                        "right"
+                                      ],
+                                      "default": "left"
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "const": "image"
+                                    },
+                                    "image": {
+                                      "type": "object",
+                                      "properties": {
+                                        "src": {
+                                          "type": "string"
+                                        },
+                                        "alt": {
+                                          "type": "string"
+                                        },
+                                        "action": {
+                                          "type": "string",
+                                          "enum": [
+                                            "og"
+                                          ]
+                                        },
+                                        "fit": {
+                                          "type": "string",
+                                          "enum": [
+                                            "cover",
+                                            "contain",
+                                            "auto"
+                                          ],
+                                          "default": "cover"
+                                        },
+                                        "sizes": {
+                                          "type": "string",
+                                          "default": "(min-width: 768px) 50vw, 100vw"
+                                        },
+                                        "eager": {
+                                          "type": "boolean",
+                                          "default": false
+                                        }
+                                      },
+                                      "required": [
+                                        "alt"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "type",
+                                    "image"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "const": "blank"
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "minItems": 1,
+                            "maxItems": 2
+                          }
+                        },
+                        "required": [
+                          "component",
+                          "columns"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "CTA"
+                          },
+                          "background": {
+                            "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/background",
+                            "default": {
+                              "type": "color",
+                              "value": "primary"
+                            }
+                          },
+                          "layout": {
+                            "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/layout",
+                            "default": {
+                              "type": "stack",
+                              "minHeight": "compact",
+                              "gap": "default",
+                              "align": "center"
+                            }
+                          },
+                          "columns": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "type": {
+                                      "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/0/properties/type"
+                                    },
+                                    "headingLevel": {
+                                      "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/0/properties/headingLevel"
+                                    },
+                                    "headline": {
+                                      "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/0/properties/headline"
+                                    },
+                                    "subheadline": {
+                                      "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/0/properties/subheadline"
+                                    },
+                                    "text": {
+                                      "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/0/properties/text"
+                                    },
+                                    "cta": {
+                                      "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/0/properties/cta"
+                                    },
+                                    "textAlign": {
+                                      "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/0/properties/textAlign"
+                                    }
+                                  },
+                                  "required": [
+                                    "type"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/2"
+                                }
+                              ]
+                            },
+                            "minItems": 1,
+                            "maxItems": 2
+                          }
+                        },
+                        "required": [
+                          "component",
+                          "columns"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "Services"
+                          },
+                          "background": {
+                            "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/background",
+                            "default": {
+                              "type": "none"
+                            }
+                          },
+                          "layout": {
+                            "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/layout",
+                            "default": {
+                              "type": "grid",
+                              "minHeight": "auto",
+                              "gap": "default",
+                              "align": "start"
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "image": {
+                                  "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/columns/items/anyOf/1/properties/image"
+                                },
+                                "button": {
+                                  "$ref": "#/definitions/SiteConfig/properties/nav/properties/cta"
+                                }
+                              },
+                              "required": [
+                                "name"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "component",
+                          "items"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "Pricing"
+                          },
+                          "background": {
+                            "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/background",
+                            "default": {
+                              "type": "none"
+                            }
+                          },
+                          "layout": {
+                            "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/layout",
+                            "default": {
+                              "type": "grid",
+                              "minHeight": "auto",
+                              "gap": "default",
+                              "align": "start"
+                            }
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string"
+                                },
+                                "price": {
+                                  "type": "string"
+                                },
+                                "description": {
+                                  "type": "string"
+                                },
+                                "features": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "highlighted": {
+                                  "type": "boolean",
+                                  "default": false
+                                },
+                                "button": {
+                                  "$ref": "#/definitions/SiteConfig/properties/nav/properties/cta"
+                                }
+                              },
+                              "required": [
+                                "name",
+                                "price",
+                                "features",
+                                "button"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "component",
+                          "items"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "Hours"
+                          },
+                          "title": {
+                            "type": "string",
+                            "default": "Opening Hours"
+                          }
+                        },
+                        "required": [
+                          "component"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "ContactForm"
+                          },
+                          "title": {
+                            "type": "string",
+                            "default": "Get in touch"
+                          },
+                          "actionUrl": {
+                            "type": "string",
+                            "default": "/api/contact"
+                          }
+                        },
+                        "required": [
+                          "component"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "Map"
+                          },
+                          "title": {
+                            "type": "string",
+                            "default": "Find us"
+                          },
+                          "embedUrl": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "component"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "component": {
+                            "type": "string",
+                            "const": "RichText"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "layout": {
+                            "$ref": "#/definitions/SiteConfig/properties/pages/properties/home/properties/sections/items/anyOf/0/properties/layout"
+                          }
+                        },
+                        "required": [
+                          "component",
+                          "content"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "seo",
+                "sections"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "home"
+          ],
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "not": {}
+              },
+              {
+                "$ref": "#/definitions/SiteConfig/properties/pages/properties/home"
+              }
+            ]
+          }
+        }
+      },
+      "required": [
+        "version",
+        "business",
+        "theme",
+        "nav",
+        "footer",
+        "seo",
+        "pages"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

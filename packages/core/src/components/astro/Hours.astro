@@ -1,0 +1,60 @@
+---
+/**
+ * Hours.astro
+ * packages/core/src/components/astro/Hours.astro
+ *
+ * Simple section — reads business.hours injected by loadConfig().
+ * Hours are passed via the section object itself, resolved at build time.
+ */
+
+import type { HoursSection } from '../../lib/schema'
+import Section   from '../../layouts/Section.astro'
+import Container from '../../layouts/Container.astro'
+
+interface Props {
+  section: HoursSection & {
+    _hours?: { days: string; open: string; close: string }[]
+  }
+}
+
+const { section }  = Astro.props
+const { title }    = section
+const hours        = (section as any)._hours as { days: string; open: string; close: string }[] | undefined
+---
+
+<Section background={{ type: 'none' }} layout={{ type: 'stack', minHeight: 'auto', gap: 'default', align: 'center' }}>
+  <Container>
+    <div class="hours">
+      {title && <h2 class="hours-title">{title}</h2>}
+      {hours && hours.length > 0 ? (
+        <dl class="hours-list">
+          {hours.map(h => (
+            <>
+              <dt class="hours-day">{h.days}</dt>
+              <dd class="hours-time">{h.open} – {h.close}</dd>
+            </>
+          ))}
+        </dl>
+      ) : (
+        <p class="hours-empty">No hours defined.</p>
+      )}
+    </div>
+  </Container>
+</Section>
+
+<style>
+  .hours       { display: flex; flex-direction: column; align-items: center; gap: var(--space-lg); }
+  .hours-title { font-size: var(--text-h2); color: var(--color-text); margin: 0; }
+
+  .hours-list {
+    display:               grid;
+    grid-template-columns: auto 1fr;
+    gap:                   var(--space-xs) var(--space-xl);
+    margin:                0;
+    padding:               0;
+  }
+
+  .hours-day  { font-size: var(--text-body); color: var(--color-text); font-weight: 500; }
+  .hours-time { font-size: var(--text-body); color: var(--color-text); margin: 0; }
+  .hours-empty { font-size: var(--text-body); opacity: 0.4; margin: 0; }
+</style>

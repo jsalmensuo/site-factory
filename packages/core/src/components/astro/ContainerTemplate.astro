@@ -1,0 +1,59 @@
+---
+/**
+ * ContainerTemplate.astro
+ * packages/core/src/components/astro/ContainerTemplate.astro
+ *
+ * Template for CONTAINER components: Hero, CTA, Split, Info…
+ * These components render columns via ColumnRenderer.
+ *
+ * CHECKLIST:
+ *   [ ] 1. Add section schema to schema.ts
+ *   [ ] 2. Export section type from schema.ts
+ *   [ ] 3. Add to SectionSchema discriminated union
+ *   [ ] 4. Import + one render line in SectionRenderer.astro
+ *   [ ] 5. Add example to _template/site.json
+ *   [ ] 6. Delete this comment block
+ */
+
+import type { Column } from '../../lib/schema'
+// import type { YourSection } from '../../lib/schema'
+import Section        from '../../layouts/Section.astro'
+import Container      from '../../layouts/Container.astro'
+import Layout         from '../../layouts/Layout.astro'
+import ColumnRenderer from './ColumnRenderer.astro'
+
+interface Props {
+  // section: YourSection
+  section: any
+}
+
+const { section }                     = Astro.props
+const { background, layout, columns } = section
+
+// Images in full-height sections load eagerly — they are above the fold
+const eager = layout.minHeight === 'full'
+---
+
+<Section background={background} layout={layout}>
+  <Container>
+    <Layout type={layout.type} gap={layout.gap} align={layout.align}>
+      {columns.map((col: Column) => (
+        <ColumnRenderer col={col} eager={eager} />
+      ))}
+    </Layout>
+  </Container>
+</Section>
+
+<style>
+  /*
+   * Style only what is unique to this component.
+   * Column styles live in ColumnRenderer.astro.
+   * Spacing and layout live in the primitives.
+   *
+   * Common override — bump headline to a specific scale:
+   *   :global(.col-headline) { font-size: var(--text-h1); line-height: 1.05; }
+   *
+   * Scope it with the section class to avoid bleeding:
+   *   .my-section :global(.col-headline) { font-size: var(--text-h1); }
+   */
+</style>

@@ -1,0 +1,135 @@
+---
+/**
+ * Layout.astro
+ *
+ * The single layout primitive for arranging content within a Container.
+ * Three layout types cover every section component in the system:
+ *
+ *   stack — vertical flex column (CTA, FAQ, Hours, ContactForm, single-col Hero)
+ *   split — two-column side-by-side, responsive stack on mobile (Hero, Split, Info)
+ *   grid  — auto-fit multi-column (Pricing, Services, Testimonials, Gallery, Stats, Team)
+ *
+ * All spacing uses tokens — never hardcode px values here.
+ *
+ * Usage:
+ *   <Layout type="split" gap={layout.gap} align={layout.align}>
+ *     <ContentColumn ... />
+ *     <ImageColumn ... />
+ *   </Layout>
+ *
+ *   <Layout type="grid" gap={layout.gap} min="280px">
+ *     {items.map(item => <Card ... />)}
+ *   </Layout>
+ *
+ * Props:
+ *   type    — layout pattern (required)
+ *   gap     — from LayoutSchema: 'tight' | 'default' | 'loose'
+ *   align   — from LayoutSchema: 'start' | 'center' | 'end'
+ *   min     — grid only: minimum column width before wrapping (default '280px')
+ *   reverse — split only: reverses column order on desktop (default false)
+ */
+
+type LayoutType = 'stack' | 'split' | 'grid'
+type Gap        = 'tight' | 'default' | 'loose'
+type Align      = 'start' | 'center' | 'end'
+
+interface Props {
+  type:     LayoutType
+  gap?:     Gap
+  align?:   Align
+  min?:     string   // grid only — min column width e.g. "280px"
+  reverse?: boolean  // split only — flip column order on desktop
+  class?:   string
+}
+
+const {
+  type,
+  gap     = 'default',
+  align   = 'center',
+  min     = '280px',
+  reverse = false,
+  class:  className = '',
+} = Astro.props
+
+// ── CSS CUSTOM PROPERTY FOR GRID ─────────────────────────────────────────
+// Passed as inline style so the grid column rule can reference it.
+// Only relevant when type === 'grid'.
+const gridStyle = type === 'grid' ? `--col-min: ${min};` : ''
+---
+
+<div
+  style={gridStyle}
+  class:list={[
+    'layout',
+    `layout--${type}`,
+    `layout--gap-${gap}`,
+    `layout--align-${align}`,
+    reverse && 'layout--reverse',
+    className,
+  ]}
+>
+  <slot />
+</div>
+
+<style>
+  /* ── BASE ─────────────────────────────────────────────────── */
+  .layout {
+    width: 100%;
+  }
+
+  /* ── GAP SYSTEM ───────────────────────────────────────────── */
+  /* Maps LayoutSchema gap enum to spacing tokens from tokens.css */
+  .layout--gap-tight   { gap: var(--space-sm); }
+  .layout--gap-default { gap: var(--space-lg); }
+  .layout--gap-loose   { gap: var(--space-2xl); }
+
+  /* ── ALIGN SYSTEM ─────────────────────────────────────────── */
+  /* Controls cross-axis alignment and text-align for content columns */
+  .layout--align-start  { align-items: flex-start; }
+  .layout--align-center { align-items: center; }
+  .layout--align-end    { align-items: flex-end; }
+
+  /* ── STACK ────────────────────────────────────────────────── */
+  /* Single column, vertical rhythm. Default for most single-col sections. */
+  .layout--stack {
+    display:        flex;
+    flex-direction: column;
+  }
+
+  /* ── SPLIT ────────────────────────────────────────────────── */
+  /* Two columns side by side on desktop, stacked on mobile.
+     Each child takes equal width. Override with CSS on the child
+     if you need a 60/40 split (e.g. Hero content + image). */
+  .layout--split {
+    display:        flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 768px) {
+    .layout--split {
+      flex-direction: row;
+    }
+
+    .layout--split > * {
+      flex: 1;
+    }
+
+    /* Reverses visual order without changing DOM order (preserves tab order) */
+    .layout--split.layout--reverse {
+      flex-direction: row-reverse;
+    }
+  }
+
+  /* ── GRID ─────────────────────────────────────────────────── */
+  /* Auto-fit columns with a minimum width set via --col-min.
+     Columns wrap automatically — no breakpoint logic needed.
+     min() prevents columns from ever exceeding the container width,
+     which stops overflow on very narrow viewports. */
+  .layout--grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(var(--col-min, 280px), 100%), 1fr)
+    );
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+/**
+ * Map.astro
+ * packages/core/src/components/astro/Map.astro
+ *
+ * Simple section — renders a Google Maps embed.
+ * embedUrl comes from site.json or is derived from
+ * business.location by loadConfig() if omitted.
+ */
+
+import type { MapSection } from '../../lib/schema'
+import Section   from '../../layouts/Section.astro'
+import Container from '../../layouts/Container.astro'
+
+interface Props {
+  section: MapSection & { _embedUrl?: string }
+}
+
+const { section }    = Astro.props
+const { title }      = section
+const embedUrl       = section.embedUrl ?? (section as any)._embedUrl
+---
+
+<Section
+  background={{ type: 'none' }}
+  layout={{ type: 'stack', minHeight: 'auto', gap: 'default', align: 'center' }}
+>
+  <Container>
+    {title && <h2 class="map-title">{title}</h2>}
+    {embedUrl ? (
+      <div class="map-wrap">
+        <iframe
+          src={embedUrl}
+          class="map-iframe"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="no-referrer-when-downgrade"
+          title={title}
+        />
+      </div>
+    ) : (
+      <p class="map-empty">No map URL configured.</p>
+    )}
+  </Container>
+</Section>
+
+<style>
+  .map-title { font-size: var(--text-h2); color: var(--color-text); margin: 0 0 var(--space-lg); text-align: center; }
+
+  .map-wrap {
+    width:         100%;
+    aspect-ratio:  16 / 9;
+    border-radius: var(--radius-md);
+    overflow:      hidden;
+    border:        var(--border-width) solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .map-iframe  { width: 100%; height: 100%; border: none; display: block; }
+  .map-empty   { font-size: var(--text-body); opacity: 0.4; margin: 0; }
+</style>

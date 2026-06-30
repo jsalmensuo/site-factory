@@ -1,0 +1,371 @@
+---
+/**
+ * Footer.astro
+ * packages/core/src/components/astro/Footer.astro
+ *
+ * All business data (name, phone, email, address, hours, social)
+ * is resolved into footer columns by loadConfig() before this
+ * component runs. This component only renders — no business.* access.
+ *
+ * loadConfig() must call resolveFooterColumns(config.footer, ctx)
+ * to inject resolved data into contact, hours, and brand columns.
+ */
+
+import ButtonCta from './ButtonCta.astro'
+import type { Footer as FooterType } from '../../lib/schema'
+
+interface Props {
+  footer: FooterType
+}
+
+const { footer }         = Astro.props
+const { columns, bottomBar } = footer
+---
+
+<footer class="footer">
+
+  <div class="footer__grid" style={`--col-count: ${columns.length};`}>
+    {columns.map(col => (
+      <div class="footer__col">
+
+        {/* ── BRAND ── */}
+        {col.type === 'brand' && (() => {
+          const c = col as typeof col & {
+            _name?:     string
+            _tagline?:  string
+            _instagram?: string
+            _facebook?:  string
+          }
+          return (
+            <div class="footer__brand">
+              {col.heading  && <p class="footer__heading">{col.heading}</p>}
+              {c._name      && <a href="/" class="footer__logo">{c._name}</a>}
+              {c._tagline   && <p class="footer__tagline">{c._tagline}</p>}
+              {(c._instagram || c._facebook) && (
+                <div class="footer__social">
+                  {c._instagram && (
+                    <a href={c._instagram} target="_blank" rel="noopener noreferrer"
+                       aria-label="Instagram" class="footer__social-link">Instagram</a>
+                  )}
+                  {c._facebook && (
+                    <a href={c._facebook} target="_blank" rel="noopener noreferrer"
+                       aria-label="Facebook" class="footer__social-link">Facebook</a>
+                  )}
+                </div>
+              )}
+            </div>
+          )
+        })()}
+
+        {/* ── NAV ── */}
+        {col.type === 'nav' && (
+          <nav aria-label={col.heading ?? 'Footer navigation'}>
+            {col.heading && <p class="footer__heading">{col.heading}</p>}
+            <ul role="list" class="footer__nav-list">
+              {col.links.map(link => (
+                <li>
+                  <a href={link.href ?? '#'} class="footer__link">{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {/* ── CONTACT ── */}
+        {col.type === 'contact' && (() => {
+          const c = col as typeof col & {
+            _phone?:   string
+            _email?:   string
+            _address?: string
+            _mapsUrl?: string
+          }
+          return (
+            <address class="footer__contact">
+              {col.heading  && <p class="footer__heading">{col.heading}</p>}
+              {c._phone     && <a href={`tel:${c._phone}`}     class="footer__link">{c._phone}</a>}
+              {c._email     && <a href={`mailto:${c._email}`}  class="footer__link">{c._email}</a>}
+              {c._address   && <p class="footer__address">{c._address}</p>}
+              {c._mapsUrl   && (
+                <a href={c._mapsUrl} target="_blank" rel="noopener noreferrer"
+                   class="footer__link">View on map →</a>
+              )}
+            </address>
+          )
+        })()}
+
+        {/* ── HOURS ── */}
+        {col.type === 'hours' && (() => {
+          const c = col as typeof col & {
+            _hours?: { days: string; open: string; close: string }[]
+          }
+          return (
+            <div class="footer__hours">
+              {col.heading && <p class="footer__heading">{col.heading}</p>}
+              {c._hours && c._hours.length > 0 ? (
+                <dl class="footer__hours-list">
+                  {c._hours.map(h => (
+                    <>
+                      <dt class="footer__hours-days">{h.days}</dt>
+                      <dd class="footer__hours-time">{h.open}–{h.close}</dd>
+                    </>
+                  ))}
+                </dl>
+              ) : (
+                <p class="footer__muted">Hours not available.</p>
+              )}
+            </div>
+          )
+        })()}
+
+        {/* ── CTA ── */}
+        {col.type === 'cta' && (
+          <div class="footer__cta">
+            {col.heading && <p class="footer__heading">{col.heading}</p>}
+            {col.text    && <p class="footer__cta-text">{col.text}</p>}
+            <ButtonCta {...col.button} />
+          </div>
+        )}
+
+        {/* ── TEXT ── */}
+        {col.type === 'text' && (
+          <div class="footer__text">
+            {col.heading && <p class="footer__heading">{col.heading}</p>}
+            <p class="footer__text-content">{col.content}</p>
+          </div>
+        )}
+
+      </div>
+    ))}
+  </div>
+
+  {/* ── BOTTOM BAR ── */}
+  <div class="footer__bottom">
+    {bottomBar.copyright && (
+      <p class="footer__copyright">{bottomBar.copyright}</p>
+    )}
+
+    <div class="footer__bottom-right">
+      {bottomBar.links.length > 0 && (
+        <nav aria-label="Legal navigation" class="footer__legal-nav">
+          {bottomBar.links.map(link => (
+            <a href={link.href ?? '#'} class="footer__legal-link">{link.label}</a>
+          ))}
+        </nav>
+      )}
+
+      {/* ── BOTTOM SOCIAL ──
+        Social links in the bottom bar are also resolved by
+        loadConfig() into bottomBar._instagram / bottomBar._facebook.
+      */}
+      {bottomBar.showSocial && (() => {
+        const bb = bottomBar as typeof bottomBar & {
+          _instagram?: string
+          _facebook?:  string
+        }
+        return (bb._instagram || bb._facebook) && (
+          <div class="footer__bottom-social">
+            {bb._instagram && (
+              <a href={bb._instagram} target="_blank" rel="noopener noreferrer"
+                 aria-label="Instagram" class="footer__social-link">Instagram</a>
+            )}
+            {bb._facebook && (
+              <a href={bb._facebook} target="_blank" rel="noopener noreferrer"
+                 aria-label="Facebook" class="footer__social-link">Facebook</a>
+            )}
+          </div>
+        )
+      })()}
+    </div>
+  </div>
+
+</footer>
+
+<style>
+  .footer {
+    width:            100%;
+    background-color: var(--color-text);
+    color:            var(--color-bg);
+  }
+
+  .footer__grid {
+    max-width:             var(--max-width-content);
+    margin:                0 auto;
+    padding:               var(--py-section) var(--px-section);
+    display:               grid;
+    grid-template-columns: 1fr;
+    gap:                   var(--space-2xl);
+  }
+
+  @media (min-width: 768px) {
+    .footer__grid {
+      grid-template-columns: repeat(var(--col-count), 1fr);
+    }
+  }
+
+  .footer__col {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-sm);
+  }
+
+  .footer__heading {
+    font-family:    var(--font-heading);
+    font-size:      var(--text-small);
+    font-weight:    700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    opacity:        0.5;
+    margin:         0 0 var(--space-sm);
+  }
+
+  .footer__logo {
+    font-family:     var(--font-heading);
+    font-size:       var(--text-h3);
+    font-weight:     700;
+    color:           var(--color-bg);
+    text-decoration: none;
+    display:         block;
+    margin-bottom:   var(--space-xs);
+  }
+
+  .footer__tagline {
+    font-size:   var(--text-body);
+    line-height: var(--leading-body);
+    opacity:     0.7;
+    margin:      0 0 var(--space-md);
+  }
+
+  .footer__social {
+    display:   flex;
+    flex-wrap: wrap;
+    gap:       var(--space-md);
+  }
+
+  .footer__social-link {
+    font-size:       var(--text-small);
+    color:           var(--color-bg);
+    text-decoration: none;
+    opacity:         0.7;
+    transition:      opacity 0.15s;
+  }
+  .footer__social-link:hover { opacity: 1; }
+
+  .footer__nav-list {
+    list-style:     none;
+    margin:         0;
+    padding:        0;
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-sm);
+  }
+
+  .footer__link {
+    font-size:       var(--text-body);
+    color:           var(--color-bg);
+    text-decoration: none;
+    opacity:         0.7;
+    transition:      opacity 0.15s;
+    display:         block;
+  }
+  .footer__link:hover { opacity: 1; }
+
+  .footer__contact {
+    font-style:     normal;
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-xs);
+  }
+
+  .footer__address {
+    font-size:   var(--text-body);
+    opacity:     0.7;
+    margin:      0;
+    line-height: var(--leading-body);
+  }
+
+  .footer__hours-list {
+    display:               grid;
+    grid-template-columns: auto 1fr;
+    gap:                   var(--space-xs) var(--space-lg);
+    margin:                0;
+  }
+
+  .footer__hours-days,
+  .footer__hours-time {
+    font-size: var(--text-small);
+    opacity:   0.7;
+    margin:    0;
+  }
+
+  .footer__cta {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-md);
+  }
+
+  .footer__cta-text,
+  .footer__text-content {
+    font-size:   var(--text-body);
+    line-height: var(--leading-body);
+    opacity:     0.7;
+    margin:      0;
+  }
+
+  .footer__muted {
+    font-size: var(--text-small);
+    opacity:   0.4;
+    margin:    0;
+  }
+
+  .footer__bottom {
+    border-top:  1px solid color-mix(in srgb, var(--color-bg) 12%, transparent);
+    max-width:   var(--max-width-content);
+    margin:      0 auto;
+    padding:     var(--space-md) var(--px-section);
+    display:     flex;
+    flex-direction: column;
+    gap:         var(--space-sm);
+    align-items: flex-start;
+  }
+
+  @media (min-width: 768px) {
+    .footer__bottom {
+      flex-direction:  row;
+      justify-content: space-between;
+      align-items:     center;
+    }
+  }
+
+  .footer__copyright {
+    font-size: var(--text-small);
+    opacity:   0.5;
+    margin:    0;
+  }
+
+  .footer__bottom-right {
+    display:     flex;
+    flex-wrap:   wrap;
+    align-items: center;
+    gap:         var(--space-lg);
+  }
+
+  .footer__legal-nav {
+    display:   flex;
+    flex-wrap: wrap;
+    gap:       var(--space-md);
+  }
+
+  .footer__legal-link {
+    font-size:       var(--text-small);
+    color:           var(--color-bg);
+    text-decoration: none;
+    opacity:         0.5;
+    transition:      opacity 0.15s;
+  }
+  .footer__legal-link:hover { opacity: 1; }
+
+  .footer__bottom-social {
+    display: flex;
+    gap:     var(--space-md);
+  }
+</style>

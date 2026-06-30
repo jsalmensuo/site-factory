@@ -1,0 +1,141 @@
+---
+/**
+ * ListTemplate.astro
+ * packages/core/src/components/astro/ListTemplate.astro
+ *
+ * Template for LIST components: Pricing, Services, Team, Testimonials…
+ * These components render a flat array of items as cards.
+ *
+ * CHECKLIST:
+ *   [ ] 1. Add section schema to schema.ts with items array shape
+ *   [ ] 2. Export section type from schema.ts
+ *   [ ] 3. Add to SectionSchema discriminated union
+ *   [ ] 4. Import + one render line in SectionRenderer.astro
+ *   [ ] 5. Replace the Item interface below with the real shape
+ *   [ ] 6. Add example to _template/site.json
+ *   [ ] 7. Delete this comment block
+ */
+
+// import type { YourSection } from '../../lib/schema'
+import type { Button } from '../../lib/schema'
+import Section      from '../../layouts/Section.astro'
+import Container    from '../../layouts/Container.astro'
+import Layout       from '../../layouts/Layout.astro'
+import ButtonCta    from './ButtonCta.astro'
+import ImageFactory from './ImageFactory.astro'
+
+// Replace with the real item shape from your schema
+interface Item {
+  name?:        string
+  description?: string
+  image?:       { src?: string; alt: string; fit: 'cover' | 'contain' | 'auto'; sizes: string }
+  features?:    string[]
+  highlighted?: boolean
+  button?:      Button
+}
+
+interface Props {
+  // section: YourSection
+  section: any
+}
+
+const { section }                          = Astro.props
+const { background, layout, title, items } = section
+---
+
+<Section background={background} layout={layout}>
+  <Container>
+
+    {title && (
+      <div class:list={['section-header', `section-header--${layout.align}`]}>
+        <h2 class="section-title">{title}</h2>
+      </div>
+    )}
+
+    <!--
+      min — minimum card width before the grid wraps:
+        "200px" → small cards (stats, logos)
+        "280px" → medium cards (services, team)   ← default
+        "320px" → large cards (pricing, testimonials)
+    -->
+    <Layout type="grid" gap={layout.gap} align={layout.align} min="280px">
+      {(items as Item[]).map(item => (
+        <div class:list={['card', item.highlighted && 'card--highlighted']}>
+
+          {/* DELETE if items have no images */}
+          {item.image && (
+            <ImageFactory
+              src={item.image.src ?? ''}
+              alt={item.image.alt}
+              fit={item.image.fit}
+              sizes="(min-width: 768px) 33vw, 100vw"
+              eager={false}
+            />
+          )}
+
+          {item.name        && <h3 class="card-title">{item.name}</h3>}
+          {item.description && <p  class="card-text">{item.description}</p>}
+
+          {/* DELETE if items have no features list */}
+          {item.features && (
+            <ul class="card-features">
+              {item.features.map(f => <li>{f}</li>)}
+            </ul>
+          )}
+
+          {/* DELETE if items have no button */}
+          {item.button && <ButtonCta {...item.button} />}
+
+        </div>
+      ))}
+    </Layout>
+
+  </Container>
+</Section>
+
+<style>
+  .section-header         { margin-bottom: var(--space-xl); width: 100%; }
+  .section-header--start  { text-align: left; }
+  .section-header--center { text-align: center; }
+  .section-header--end    { text-align: right; }
+  .section-title          { font-size: var(--text-h2); color: var(--color-text); margin: 0; }
+
+  .card {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-md);
+    padding:        var(--space-lg);
+    border-radius:  var(--radius-md);
+    border:         var(--border-width) solid transparent;
+    box-shadow:     var(--shadow-card);
+    background:     var(--color-bg);
+  }
+
+  .card--highlighted { border-color: var(--color-primary); }
+
+  .card-title {
+    font-size: var(--text-h3);
+    color:     var(--color-text);
+    margin:    0;
+  }
+
+  .card-text {
+    font-size:   var(--text-body);
+    color:       var(--color-text);
+    margin:      0;
+    line-height: var(--leading-body);
+    flex:        1;
+  }
+
+  /* DELETE if items have no features list */
+  .card-features {
+    list-style:     none;
+    padding:        0;
+    margin:         0;
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-sm);
+    font-size:      var(--text-body);
+    color:          var(--color-text);
+  }
+</style>

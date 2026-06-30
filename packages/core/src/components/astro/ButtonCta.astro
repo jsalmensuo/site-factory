@@ -1,0 +1,58 @@
+---
+/**
+ * ButtonCta.astro
+ * packages/core/src/components/astro/ButtonCta.astro
+ *
+ * Renders a Button from schema as an anchor element.
+ * href is optional in the schema — falls back to '#' if missing
+ * so the component never breaks on unresolved actions.
+ */
+
+interface Props {
+  type?:  'primary' | 'outline' | 'ghost'
+  label:  string
+  href?:  string
+}
+
+const { type = 'primary', label, href = '#' } = Astro.props
+---
+
+<a href={href} class:list={['btn', `btn--${type}`]}>
+  {label}
+</a>
+
+<style>
+  .btn {
+    display:         inline-flex;
+    align-items:     center;
+    justify-content: center;
+    padding:         var(--py-btn) var(--px-btn);
+    font-family:     var(--font-body);
+    font-size:       var(--text-body);
+    font-weight:     600;
+    text-decoration: none;
+    border-radius:   var(--radius-md);
+    border:          var(--border-width) solid var(--color-primary);
+    white-space:     nowrap;
+    cursor:          pointer;
+    transition:      opacity 0.15s ease;
+  }
+
+  .btn--primary {
+    background-color: var(--color-primary);
+    color:            var(--color-accent);
+  }
+
+  .btn--outline {
+    background-color: transparent;
+    color:            var(--color-primary);
+  }
+
+  .btn--ghost {
+    background-color: transparent;
+    border-color:     transparent;
+    color:            var(--color-primary);
+  }
+
+  .btn:hover { opacity: 0.85; }
+</style>

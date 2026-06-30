@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+/* Your tokens file */
+@import "./tokens.css";

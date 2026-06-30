@@ -1,0 +1,132 @@
+---
+import Header        from '../components/astro/Header.astro'
+import Footer        from '../components/astro/Footer.astro'
+import { SEO }       from 'astro-seo'
+import '../styles/global.css'
+import type { Theme, Seo, Nav, Footer as FooterType } from '../lib/schema'
+import type { MergedSeo } from '../lib/config'
+
+interface Props {
+  theme:   Theme
+  seo:     Seo
+  nav:     Nav
+  footer:  FooterType
+  pageSeo: MergedSeo
+}
+
+const { theme, seo, nav, footer, pageSeo } = Astro.props
+---
+
+<html
+  lang={seo.locale}
+  data-radius={theme.radius}
+  data-density={theme.density}
+  data-shadow={theme.shadow}
+  data-border={theme.borderWidth}
+  data-type={theme.typeScale}
+>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <SEO
+    title={pageSeo.title}
+    description={pageSeo.description}
+    canonical={pageSeo.canonical}
+    openGraph={{
+      basic: {
+        title: pageSeo.og.title,
+        type:  'website',
+        image: pageSeo.og.image,
+      },
+      image: {
+        alt:    pageSeo.og.imageAlt,
+        width:  pageSeo.og.imageWidth,
+        height: pageSeo.og.imageHeight,
+      },
+    }}
+    twitter={{ card: 'summary_large_image' }}
+  />
+
+  <meta
+    name="robots"
+    content={`${seo.robots.index ? 'index' : 'noindex'},${seo.robots.follow ? 'follow' : 'nofollow'}`}
+  />
+
+  {seo.verification?.google && (
+    <meta name="google-site-verification" content={seo.verification.google} />
+  )}
+  {seo.verification?.bing && (
+    <meta name="msvalidate.01" content={seo.verification.bing} />
+  )}
+
+  <!-- Structured data — values derived from business.* in loadConfig() -->
+  <script type="application/ld+json" set:html={JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type':    seo.jsonLd.type,
+    ...seo.jsonLd,
+    type: undefined,
+  })} />
+
+  {pageSeo.breadcrumbs.length > 0 && (
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context':        'https://schema.org',
+      '@type':           'BreadcrumbList',
+      'itemListElement': pageSeo.breadcrumbs.map((crumb, index) => ({
+        '@type':    'ListItem',
+        'position': index + 1,
+        'name':     crumb.name,
+        'item':     crumb.url,
+      })),
+    })} />
+  )}
+
+  <!--
+    Dynamic tokens injected here from theme.* in site.json.
+    These are the only CSS values that vary per customer.
+    Everything else comes from tokens.css via data-* attributes above.
+  -->
+  <style define:vars={{
+    primary:     theme.primaryColor,
+    accent:      theme.accentColor ?? theme.primaryColor,
+    textColor:   theme.textColor,
+    bgColor:     theme.bgColor,
+    fontHeading: `"${theme.fontHeading}", serif`,
+    fontBody:    `"${theme.fontBody}", sans-serif`,
+  }}>
+    :root {
+      --color-primary: var(--primary);
+      --color-accent:  var(--accent);
+      --color-text:    var(--textColor);
+      --color-bg:      var(--bgColor);
+      --font-heading:  var(--fontHeading);
+      --font-body:     var(--fontBody);
+    }
+
+    body {
+      background-color: var(--color-bg);
+      color:            var(--color-text);
+      font-family:      var(--font-body);
+      font-size:        var(--text-body);
+      line-height:      var(--leading-body);
+      margin:           0;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-heading);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+
+<body>
+  <Header nav={nav} />
+  <main>
+    <slot />
+  </main>
+  <Footer footer={footer} />
+</body>
+</html>

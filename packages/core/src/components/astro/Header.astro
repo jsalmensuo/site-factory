@@ -1,0 +1,175 @@
+---
+/**
+ * Header.astro
+ * packages/core/src/components/astro/Header.astro
+ *
+ * Renders the site navigation header.
+ * Receives a fully resolved Nav object from loadConfig() —
+ * no business.* reading, no resolver calls here.
+ *
+ * Logo text resolution (replacing {businessName}) happens in
+ * loadConfig() before this component ever runs.
+ */
+
+import type { Nav } from '../../lib/schema'
+import ButtonCta from './ButtonCta.astro'
+import MobileNav from '../islands/MobileNav'
+
+interface Props {
+  nav: Nav
+}
+
+const { nav } = Astro.props
+const { logo, links, cta, layout } = nav
+---
+
+<header class:list={['header', `header--${layout}`]}>
+  <div class="inner">
+
+    <!-- LOGO -->
+    <a href={logo?.href ?? '/'} class="logo" aria-label="Go to homepage">
+      {logo?.type === 'image' && (
+        <img src={logo.src} alt={logo.alt} class="logo__img" />
+      )}
+      {logo?.type === 'text' && logo.text}
+    </a>
+
+    <!-- DESKTOP NAV -->
+    <nav class="nav" aria-label="Main navigation">
+      <ul class="nav__list" role="list">
+        {links.map(link => (
+          <li>
+            <a href={link.href} class="nav__link">{link.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <!-- DESKTOP CTA -->
+    {cta && (
+      <div class="cta">
+        <ButtonCta {...cta} />
+      </div>
+    )}
+
+    <!-- MOBILE NAV TRIGGER
+         MobileNav is a React island — it receives links and cta
+         as serializable props and handles the mobile drawer.
+         Rendered last so it sits at the end of the flex row. -->
+    <div class="mobile-menu">
+      <MobileNav links={links} cta={cta} client:load />
+    </div>
+
+  </div>
+</header>
+
+<style>
+  /* ── BASE ─────────────────────────────────────────────────── */
+  .header {
+    position:      sticky;
+    top:           0;
+    z-index:       100;
+    width:         100%;
+    background:    var(--color-bg);
+    border-bottom: var(--border-width) solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  }
+
+  .inner {
+    position:    relative;
+    max-width:   var(--max-width-content);
+    margin:      0 auto;
+    padding:     var(--space-sm) var(--px-section);
+    display:     flex;
+    align-items: center;
+    gap:         var(--space-lg);
+  }
+
+  /* ── LOGO ─────────────────────────────────────────────────── */
+  .logo {
+    font-family:     var(--font-heading);
+    font-size:       var(--text-h3);
+    font-weight:     700;
+    color:           var(--color-primary);
+    text-decoration: none;
+    white-space:     nowrap;
+    flex-shrink:     0;
+  }
+  .logo__img {
+    height:     2rem;
+    width:      auto;
+    display:    block;
+    object-fit: contain;
+  }
+
+  /* ── NAV ──────────────────────────────────────────────────── */
+  .nav {
+    /* Hidden on mobile — MobileNav island handles small screens */
+    display: none;
+  }
+
+  .nav__list {
+    display:     flex;
+    align-items: center;
+    gap:         var(--space-lg);
+    margin:      0;
+    padding:     0;
+    list-style:  none;
+  }
+
+  .nav__link {
+    font-family:     var(--font-body);
+    font-size:       var(--text-body);
+    color:           var(--color-text);
+    text-decoration: none;
+    opacity:         0.8;
+    transition:      opacity 0.15s ease;
+  }
+  .nav__link:hover { opacity: 1; }
+
+  /* ── CTA ──────────────────────────────────────────────────── */
+  .cta {
+    display:     flex;
+    align-items: center;
+    /* Hidden on mobile — MobileNav renders it inside the drawer */
+    display:     none;
+  }
+
+  /* ── MOBILE MENU ──────────────────────────────────────────── */
+  .mobile-menu {
+    display:     flex;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  /* ── DESKTOP ──────────────────────────────────────────────── */
+  @media (min-width: 768px) {
+    .nav         { display: flex; }
+    .cta         { display: flex; }
+    .mobile-menu { display: none; }
+  }
+
+  /* ── LAYOUT VARIANTS ──────────────────────────────────────── */
+
+  /* links-right (default) — nav pushes to the right */
+  .header--links-right .nav {
+    margin-left: auto;
+  }
+
+  /* links-center — nav floats to center via absolute positioning */
+  .header--links-center .nav {
+    position:  absolute;
+    left:      50%;
+    transform: translateX(-50%);
+  }
+  .header--links-center .cta {
+    margin-left: auto;
+  }
+
+  /* links-left — nav sits left, cta pushed to the far right */
+  .header--links-left .nav {
+    order: -1;
+  }
+  .header--links-left .cta {
+    margin-left: auto;
+  }
+</style>

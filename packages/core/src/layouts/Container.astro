@@ -1,0 +1,36 @@
+---
+/**
+ * Container.astro
+ *
+ * Centers content horizontally and constrains it to --max-width-content.
+ * Always reads tokens — takes NO props intentionally.
+ *
+ * If a section needs full-bleed content (e.g. a map, a full-width image),
+ * render that content OUTSIDE Container, not by overriding it with a prop.
+ *
+ * Usage:
+ *   <Container>
+ *     <Layout ...>...</Layout>
+ *   </Container>
+ *
+ * Nesting:
+ *   Section
+ *   └── Container        ← always here
+ *       └── Layout / Stack / Split / Grid
+ *           └── column content
+ */
+---
+
+<div class="container">
+  <slot />
+</div>
+
+<style>
+  .container {
+    width:     100%;
+    max-width: var(--max-width-content);
+    margin:    0 auto;
+    padding:   0 var(--px-section);
+    box-sizing: border-box;
+  }
+</style>

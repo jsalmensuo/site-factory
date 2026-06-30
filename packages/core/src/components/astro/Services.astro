@@ -1,0 +1,86 @@
+---
+/**
+ * Services.astro
+ * packages/core/src/components/astro/Services.astro
+ *
+ * List component — renders items as cards in a grid.
+ */
+
+import type { ServicesSection } from '../../lib/schema'
+import Section      from '../../layouts/Section.astro'
+import Container    from '../../layouts/Container.astro'
+import Layout       from '../../layouts/Layout.astro'
+import ButtonCta    from './ButtonCta.astro'
+import ImageFactory from './ImageFactory.astro'
+
+interface Props {
+  section: ServicesSection
+}
+
+const { section }                        = Astro.props
+const { background, layout, title, items } = section
+---
+
+<Section background={background} layout={layout}>
+  <Container>
+
+    {title && (
+      <div class:list={['section-header', `section-header--${layout.align}`]}>
+        <h2 class="section-title">{title}</h2>
+      </div>
+    )}
+
+    <Layout type="grid" gap={layout.gap} align={layout.align} min="280px">
+      {items.map(item => (
+        <div class="card">
+          {item.image && (
+            <ImageFactory
+              src={item.image.src ?? ''}
+              alt={item.image.alt}
+              fit={item.image.fit}
+              sizes="(min-width: 768px) 33vw, 100vw"
+              eager={false}
+            />
+          )}
+          {item.name        && <h3 class="card-title">{item.name}</h3>}
+          {item.description && <p  class="card-text">{item.description}</p>}
+          {item.button      && <ButtonCta {...item.button} />}
+        </div>
+      ))}
+    </Layout>
+
+  </Container>
+</Section>
+
+<style>
+  .section-header         { margin-bottom: var(--space-xl); width: 100%; }
+  .section-header--start  { text-align: left; }
+  .section-header--center { text-align: center; }
+  .section-header--end    { text-align: right; }
+  .section-title          { font-size: var(--text-h2); color: var(--color-text); margin: 0; }
+
+  .card {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-md);
+    padding:        var(--space-lg);
+    border-radius:  var(--radius-md);
+    box-shadow:     var(--shadow-card);
+    background:     var(--color-bg);
+    border:         var(--border-width) solid transparent;
+  }
+
+  .card-title {
+    font-size: var(--text-h3);
+    color:     var(--color-text);
+    margin:    0;
+  }
+
+  .card-text {
+    font-size:   var(--text-body);
+    color:       var(--color-text);
+    margin:      0;
+    line-height: var(--leading-body);
+    flex:        1;
+  }
+</style>

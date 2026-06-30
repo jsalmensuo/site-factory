@@ -1,0 +1,34 @@
+---
+/**
+ * Hero.astro
+ * packages/core/src/components/astro/Hero.astro
+ *
+ * Container component — renders columns via ColumnRenderer.
+ * Headline renders at h1 by default (set in HeroSectionSchema).
+ * Override per column in site.json if needed.
+ */
+
+import type { HeroSection, Column } from '../../lib/schema'
+import Section        from '../../layouts/Section.astro'
+import Container      from '../../layouts/Container.astro'
+import Layout         from '../../layouts/Layout.astro'
+import ColumnRenderer from './ColumnRenderer.astro'
+
+interface Props {
+  section: HeroSection
+}
+
+const { section }                     = Astro.props
+const { background, layout, columns } = section
+const eager                           = layout.minHeight === 'full'
+---
+
+<Section background={background} layout={layout}>
+  <Container>
+    <Layout type={layout.type} gap={layout.gap} align={layout.align}>
+      {columns.map((col: Column) => (
+        <ColumnRenderer col={col} eager={eager} />
+      ))}
+    </Layout>
+  </Container>
+</Section>

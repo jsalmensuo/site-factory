@@ -1,0 +1,163 @@
+/* ================================================
+   FACTORY DESIGN TOKENS
+   packages/core/src/styles/tokens.css
+
+   Components reference these variables exclusively.
+   Never hardcode px values, colors, or font names
+   in a component file.
+   ================================================ */
+
+/* ---------- DENSITY
+   Controls all spacing: padding inside elements,
+   gaps between elements, section vertical rhythm.  */
+
+:root[data-density="tight"] {
+  --px-btn:          12px;
+  --py-btn:          8px;
+  --px-input:        10px;
+  --py-input:        8px;
+  --px-section:      24px;
+  --py-section:      48px;
+  --gap-cards:       16px;
+  --max-width-content: 960px;
+  --max-width-prose:   560px;
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  12px;
+  --space-lg:  20px;
+  --space-xl:  32px;
+  --space-2xl: 48px;
+}
+
+:root[data-density="default"] {
+  --px-btn:          24px;
+  --py-btn:          12px;
+  --px-input:        16px;
+  --py-input:        12px;
+  --px-section:      40px;
+  --py-section:      80px;
+  --gap-cards:       24px;
+  --max-width-content: 1100px;
+  --max-width-prose:   640px;
+  --space-xs:  4px;
+  --space-sm:  12px;
+  --space-md:  20px;
+  --space-lg:  32px;
+  --space-xl:  56px;
+  --space-2xl: 80px;
+}
+
+:root[data-density="loose"] {
+  --px-btn:          36px;
+  --py-btn:          18px;
+  --px-input:        20px;
+  --py-input:        16px;
+  --px-section:      64px;
+  --py-section:      120px;
+  --gap-cards:       36px;
+  --max-width-content: 1200px;
+  --max-width-prose:   720px;
+  --space-xs:  8px;
+  --space-sm:  16px;
+  --space-md:  28px;
+  --space-lg:  48px;
+  --space-xl:  80px;
+  --space-2xl: 120px;
+}
+
+/* ---------- RADIUS */
+
+:root[data-radius="none"] {
+  --radius-sm:   0px;
+  --radius-md:   0px;
+  --radius-lg:   0px;
+  --radius-pill: 0px;
+}
+:root[data-radius="sm"] {
+  --radius-sm:   3px;
+  --radius-md:   6px;
+  --radius-lg:   10px;
+  --radius-pill: 9999px;
+}
+:root[data-radius="md"] {
+  --radius-sm:   6px;
+  --radius-md:   12px;
+  --radius-lg:   20px;
+  --radius-pill: 9999px;
+}
+:root[data-radius="lg"] {
+  --radius-sm:   12px;
+  --radius-md:   20px;
+  --radius-lg:   32px;
+  --radius-pill: 9999px;
+}
+
+/* ---------- SHADOW */
+
+:root[data-shadow="none"] {
+  --shadow-card:  none;
+  --shadow-btn:   none;
+  --shadow-input: none;
+}
+:root[data-shadow="sm"] {
+  --shadow-card:  0 1px 4px rgba(0,0,0,.07);
+  --shadow-btn:   0 1px 2px rgba(0,0,0,.08);
+  --shadow-input: 0 1px 2px rgba(0,0,0,.04);
+}
+:root[data-shadow="md"] {
+  --shadow-card:  0 4px 16px rgba(0,0,0,.10);
+  --shadow-btn:   0 2px 8px rgba(0,0,0,.12);
+  --shadow-input: 0 2px 4px rgba(0,0,0,.06);
+}
+:root[data-shadow="lg"] {
+  --shadow-card:  0 8px 32px rgba(0,0,0,.14);
+  --shadow-btn:   0 4px 16px rgba(0,0,0,.16);
+  --shadow-input: 0 4px 8px rgba(0,0,0,.08);
+}
+
+/* ---------- BORDER */
+
+:root[data-border="none"]   { --border-width: 0px; }
+:root[data-border="thin"]   { --border-width: 1px; }
+:root[data-border="medium"] { --border-width: 2px; }
+:root[data-border="thick"]  { --border-width: 3px; }
+
+/* ---------- TYPE SCALE */
+
+:root[data-type="compact"] {
+  --text-h1:    clamp(2rem,   6vw, 3.5rem);
+  --text-h2:      clamp(1.25rem, 3vw, 1.75rem);
+  --text-h3:      1.1rem;
+  --text-body:    0.9rem;
+  --text-small:   0.8rem;
+  --leading-body: 1.5;
+}
+:root[data-type="default"] {
+  --text-h1:    clamp(2.5rem, 7vw, 5rem);
+  --text-h2:      clamp(1.5rem, 4vw, 2.25rem);
+  --text-h3:      1.25rem;
+  --text-body:    1rem;
+  --text-small:   0.875rem;
+  --leading-body: 1.7;
+}
+:root[data-type="large"] {
+  --text-h1:    clamp(3rem,   9vw, 7rem);
+  --text-h2:      clamp(1.75rem, 5vw, 3rem);
+  --text-h3:      1.5rem;
+  --text-body:    1.125rem;
+  --text-small:   1rem;
+  --leading-body: 1.8;
+}
+
+/* ---------- DYNAMIC TOKENS (set by Base.astro)
+   These are not in this file because they are
+   free-form values unique to each customer.
+   They are injected by Base.astro via define:vars.
+
+   --color-primary     hex from site.json
+   --color-accent      hex from site.json
+   --color-text        hex from site.json
+   --color-bg          hex from site.json
+   --font-heading      font name from site.json
+   --font-body         font name from site.json
+*/

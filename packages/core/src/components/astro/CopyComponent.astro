@@ -1,0 +1,357 @@
+---
+/**
+ * ============================================================
+ * ComponentTemplate.astro
+ * packages/core/src/components/astro/ComponentTemplate.astro
+ *
+ * COPY THIS FILE when creating a new section component.
+ * Rename it, follow the checklist, and delete anything unused.
+ *
+ * CHECKLIST — do all five before shipping a new component:
+ *   [ ] 1. Add component to SectionSchema in schema.ts
+ *   [ ] 2. Add resolve*() calls in loadConfig() if needed
+ *   [ ] 3. Add component to SectionRenderer.astro
+ *   [ ] 4. Add at least one example to _template/site.json
+ *   [ ] 5. Delete unused blocks from this file
+ * ============================================================
+ */
+
+
+/* ── IMPORTS ────────────────────────────────────────────────
+ *
+ * Always import the three layout primitives.
+ * Import ColumnRenderer for column-based components.
+ * Import ButtonCta / ImageFactory only for item-based components
+ * that render cards directly (Pricing, Services, Team…).
+ *
+ * Never import from resolver.ts or schema.ts —
+ * all values arrive fully resolved from loadConfig().
+ *
+ * Layout primitives:
+ *   Section         — outermost shell: background + min-height + py-section
+ *   Container       — max-width centering + px-section (no props, reads tokens)
+ *   Layout          — stack | split | grid arrangement of children
+ *
+ * Shared rendering primitives:
+ *   ColumnRenderer  — renders any column type (content/image/blank/nav/cta…)
+ *                     Use this for ALL column-based components — never write
+ *                     col.type switches inside a section component itself.
+ *   ButtonCta       — renders a Button from schema (href and type both optional)
+ *   ImageFactory    — renders any image with correct lazy/eager + fit mode
+ */
+
+import Section         from '../../layouts/Section.astro'
+import Container       from '../../layouts/Container.astro'
+import Layout          from '../../layouts/Layout.astro'
+import ColumnRenderer  from './ColumnRenderer.astro'
+import ButtonCta       from './ButtonCta.astro'
+import ImageFactory    from './ImageFactory.astro'
+
+
+/* ── PROPS ──────────────────────────────────────────────────
+ *
+ * Always destructure from Astro.props.section.
+ * Never read from Astro.props directly — SectionRenderer
+ * always passes the full section object as `section`.
+ *
+ * Common destructures:
+ *   background — resolved Background object (color / image / none)
+ *   layout     — resolved Layout object (type / minHeight / gap / align)
+ *   columns    — array of resolved column objects  [container components]
+ *   title      — optional section-level heading string
+ *   items      — array of card objects              [list-style components]
+ */
+
+const { section } = Astro.props
+const {
+  background,
+  layout,
+  columns,   // DELETE if this is a list-style component (no columns)
+  title,     // DELETE if this component has no section-level title
+  items,     // DELETE if this is a container component (uses columns)
+} = section
+
+
+/* ── DERIVED VALUES ─────────────────────────────────────────
+ *
+ * The ONLY computation allowed in a component's frontmatter.
+ * Keep this minimal — if logic gets complex it belongs in
+ * resolver.ts and loadConfig(), not here.
+ *
+ * ALLOWED:
+ *   - Boolean flags derived from resolved props
+ *   - String concatenation for class names
+ *
+ * NEVER ALLOWED HERE:
+ *   - resolveHref() / resolveColor() / any resolver function
+ *   - Reading config.business.* or config.seo.*
+ *   - Fetch calls or async logic
+ *   - Layout inference from data shape
+ *     e.g. columns.length > 1 ? 'split' : 'stack'
+ *     → This belongs in site.json as layout.type
+ *   - col.type switches — delegate to ColumnRenderer instead
+ */
+
+const hasTitle = Boolean(title)
+
+// For image-based sections: above-the-fold images load eagerly.
+// Pass this down to ColumnRenderer or ImageFactory.
+const eager = layout.minHeight === 'full'
+---
+
+
+<!-- ── TEMPLATE ─────────────────────────────────────────────
+
+  STRUCTURE — always this exact nesting order:
+
+    <Section>              ← background + min-height + vertical padding
+      <Container>          ← max-width + horizontal padding (no props)
+        [section title]    ← optional, sits outside Layout (full width)
+        <Layout>           ← arranges children (stack | split | grid)
+          [children]       ← ColumnRenderer calls OR item cards
+        </Layout>
+      </Container>
+    </Section>
+
+  NEVER:
+    - Write a raw <section> tag — always use <Section>
+    - Write max-width or padding inline — always use <Container>
+    - Write flexbox or grid inline — always use <Layout>
+    - Write col.type switch blocks — always use <ColumnRenderer>
+    - Use hardcoded px / color values anywhere
+    - Call resolver functions in the template
+-->
+
+<Section background={background} layout={layout}>
+  <Container>
+
+    <!--
+      SECTION TITLE (optional)
+      Sits outside <Layout> so it spans full width above columns/cards.
+      Delete this block if the component has no section-level heading.
+      layout.align controls text alignment consistently with column align.
+    -->
+    {hasTitle && (
+      <div class:list={['section-header', `section-header--${layout.align}`]}>
+        <h2 class="section-title">{title}</h2>
+      </div>
+    )}
+
+    <!--
+      LAYOUT
+      type  — from layout.type  in site.json: stack | split | grid
+      gap   — from layout.gap   in site.json: tight | default | loose
+      align — from layout.align in site.json: start | center | end
+
+      For grid layouts also pass min — minimum column width before wrapping:
+        min="200px"  → small cards (stats, logos)
+        min="280px"  → medium cards (services, team)  ← default
+        min="320px"  → large cards (pricing, testimonials)
+
+      For split layouts also pass reverse — flips visual column order on
+      desktop without changing DOM/tab order (accessibility safe):
+        reverse={true}
+    -->
+    <Layout
+      type={layout.type}
+      gap={layout.gap}
+      align={layout.align}
+      min="280px"
+    >
+
+      <!--
+        ── OPTION A: COLUMN-BASED (Hero, CTA, Split, Info)
+        Use ColumnRenderer for every column — never write col.type
+        switches inside a section component. ColumnRenderer is the
+        single source of truth for all column type rendering.
+
+        Pass eager={eager} so above-the-fold images load immediately.
+
+        Available column types (defined in ColumnRenderer.astro):
+          content  — headline, subheadline, text, cta button, textAlign
+          image    — image with src, alt, fit, lazy/eager loading
+          blank    — invisible spacer column
+          contact  — phone, email, address, maps link (auto from business.*)
+          hours    — opening hours list (auto from business.*)
+          brand    — name, tagline, social links (auto from business.*)
+          nav      — list of resolved links
+          cta      — heading + text + button
+          text     — heading + freeform content string
+
+        DELETE this block for list-style components (use Option B instead).
+      -->
+      {columns?.map(col => (
+        <ColumnRenderer col={col} eager={eager} />
+      ))}
+
+
+      <!--
+        ── OPTION B: LIST/ITEM-BASED (Pricing, Services, Testimonials, Team)
+        Map over items array. Each item renders as a card directly in
+        this component — no ColumnRenderer needed here since items are
+        not column objects, they are component-specific data shapes.
+
+        Card pattern rules:
+          - Wrapper div with class="card"
+          - All spacing via token variables, never hardcoded px
+          - ButtonCta for any call-to-action
+          - ImageFactory for any image (eager={false} for cards)
+          - highlighted: boolean → class="card--highlighted" modifier
+
+        DELETE this block for column-based components (use Option A instead).
+      -->
+      {items?.map(item => (
+        <div class:list={['card', item.highlighted && 'card--highlighted']}>
+
+          {/* Image — delete if items don't have images
+            * sizes reflects a 3-column grid at desktop width.
+            * Adjust if your grid uses a different min column width. */}
+          {item.image && (
+            <ImageFactory
+              src={item.image.src}
+              alt={item.image.alt}
+              fit={item.image.fit}
+              sizes="(min-width: 768px) 33vw, 100vw"
+              eager={false}
+            />
+          )}
+
+          {/* Text content */}
+          {item.name        && <h3 class="card-title">{item.name}</h3>}
+          {item.description && <p  class="card-text">{item.description}</p>}
+
+          {/* Features list (Pricing pattern) — delete if not needed */}
+          {item.features && (
+            <ul class="card-features">
+              {item.features.map((f: string) => <li>{f}</li>)}
+            </ul>
+          )}
+
+          {/* CTA button — delete if items don't have buttons
+            * ButtonCta handles optional href and type internally. */}
+          {item.button && <ButtonCta {...item.button} />}
+
+        </div>
+      ))}
+
+    </Layout>
+  </Container>
+</Section>
+
+
+<!-- ── STYLES ────────────────────────────────────────────────
+
+  RULES — non-negotiable:
+
+  1. ONLY use CSS custom properties from tokens.css:
+       spacing   → var(--space-xs/sm/md/lg/xl/2xl)
+       padding   → var(--px-section) var(--py-section)
+       font size → var(--text-h1/h2/h3/body/small)
+       color     → var(--color-primary/accent/text/bg)
+       radius    → var(--radius-sm/md/lg/pill)
+       shadow    → var(--shadow-card/btn/input)
+       border    → var(--border-width)
+       gap       → var(--gap-cards) or var(--space-*)
+
+  2. Never hardcode px values, hex colors, or font names.
+     If a value isn't in tokens.css, add it there first.
+
+  3. Scoped styles only — <style> without is:global.
+     These classes only apply inside this component.
+
+  4. No layout CSS here — stack/split/grid is Layout.astro's job.
+     No column type styles here — those live in ColumnRenderer.astro.
+     This file styles only: section titles, item cards, component-
+     specific overrides (e.g. hero headline size).
+
+  5. Mobile-first. Base styles target mobile. Desktop in @media.
+
+  6. One exception: if this component needs to override a token for
+     a specific element (e.g. Hero needs --text-h1 on the headline
+     that ColumnRenderer renders at --text-h2 by default), add a
+     scoped override here:
+       .col-headline { font-size: var(--text-h1); }
+     ColumnRenderer's scoped styles won't conflict with this.
+
+  TOKENS QUICK REFERENCE:
+    Spacing (tight density):   xs=4  sm=8   md=12  lg=20  xl=32  2xl=48
+    Spacing (default density): xs=4  sm=12  md=20  lg=32  xl=56  2xl=80
+    Spacing (loose density):   xs=8  sm=16  md=28  lg=48  xl=80  2xl=120
+    Values are set automatically by tokens.css — never hardcode them.
+
+  BORDER TRICK:
+    For subtle borders that adapt to any background, use color-mix:
+      border: var(--border-width) solid color-mix(in srgb, var(--color-text) 12%, transparent);
+    This gives a 12% opacity text-color border — works on any bg color.
+-->
+
+<style>
+  /* ── SECTION HEADER ───────────────────────────────────────── */
+  .section-header {
+    margin-bottom: var(--space-xl);
+    width:         100%;
+  }
+  .section-header--start  { text-align: left; }
+  .section-header--center { text-align: center; }
+  .section-header--end    { text-align: right; }
+
+  .section-title {
+    font-size: var(--text-h2);
+    color:     var(--color-text);
+    margin:    0;
+  }
+
+  /* ── COMPONENT-SPECIFIC OVERRIDES ─────────────────────────── */
+  /*
+   * Example: Hero needs headline at hero scale, not h2 scale.
+   * ColumnRenderer defaults to --text-h2. Override it here:
+   *
+   * .col-headline { font-size: var(--text-h1); line-height: 1.05; }
+   *
+   * Delete this comment block if no overrides are needed.
+   */
+
+  /* ── CARD (list-style components only) ────────────────────── */
+  /*
+   * Delete this entire block for column-based components.
+   */
+  .card {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-md);
+    padding:        var(--space-lg);
+    border-radius:  var(--radius-md);
+    border:         var(--border-width) solid transparent;
+    box-shadow:     var(--shadow-card);
+    background:     var(--color-bg);
+  }
+
+  /* highlighted — featured card, e.g. recommended pricing tier */
+  .card--highlighted {
+    border-color: var(--color-primary);
+  }
+
+  .card-title {
+    font-size: var(--text-h3);
+    color:     var(--color-text);
+    margin:    0;
+  }
+
+  .card-text {
+    font-size:   var(--text-body);
+    color:       var(--color-text);
+    margin:      0;
+    line-height: var(--leading-body);
+  }
+
+  .card-features {
+    list-style:     none;
+    padding:        0;
+    margin:         0;
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-sm);
+    font-size:      var(--text-body);
+    color:          var(--color-text);
+  }
+</style>

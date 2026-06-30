@@ -1,0 +1,24 @@
+{
+  "name": "template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@factory/core": "workspace:*",
+    "@astrojs/cloudflare": "latest",
+    "@astrojs/react": "latest",
+    "@astrojs/sitemap": "latest",
+    "astro": "^6.0.0",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "tailwindcss": "^4.0.0",
+    "@tailwindcss/vite": "^4.3.0"
+  },
+  "devDependencies": {
+    "typescript": "latest"
+  }
+}

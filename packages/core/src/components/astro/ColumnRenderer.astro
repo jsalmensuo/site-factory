@@ -1,0 +1,402 @@
+---
+/**
+ * ColumnRenderer.astro
+ * packages/core/src/components/astro/ColumnRenderer.astro
+ *
+ * Single source of truth for rendering any column type.
+ * All container components delegate column rendering here —
+ * they never write col.type switches themselves.
+ *
+ * ADDING A NEW COLUMN TYPE — two steps only:
+ *   1. Add the column schema to schema.ts and Column union
+ *   2. Add isNewType boolean and render block here
+ *   Nothing else changes anywhere.
+ *
+ * NEVER:
+ *   - Import from config.ts or resolver
+ *   - Read business.* directly
+ *   - Add layout logic — that belongs in Layout.astro
+ *   - Write col.type switches in section components
+ *
+ * All values arrive fully resolved from loadConfig().
+ * action fields are gone by the time this runs.
+ */
+
+import type { Column, Button } from '../../lib/schema'
+import ButtonCta    from './ButtonCta.astro'
+import ImageFactory from './ImageFactory.astro'
+
+interface Props {
+  col:    Column
+  eager?: boolean  // true for above-the-fold images
+}
+
+const { col, eager = false } = Astro.props
+
+// ── TYPE FLAGS ───────────────────────────────────────────────
+// One boolean per column type — keeps the template clean.
+const isContent = col.type === 'content'
+const isImage   = col.type === 'image'
+const isBlank   = col.type === 'blank'
+const isContact = col.type === 'contact'
+const isHours   = col.type === 'hours'
+const isBrand   = col.type === 'brand'
+const isNav     = col.type === 'nav'
+const isCta     = col.type === 'cta'
+const isText    = col.type === 'text'
+
+// ── TYPED COLUMN SHAPES ──────────────────────────────────────
+// Each typed only when its flag is true.
+// Underscore-prefixed fields are injected by loadConfig()
+// for columns that render business data (contact, hours, brand).
+
+const content = col as Extract<Column, { type: 'content' }>
+const image   = col as Extract<Column, { type: 'image' }>
+const contact = col as Extract<Column, { type: 'contact' }> & {
+  _phone?:   string
+  _email?:   string
+  _address?: string
+  _mapsUrl?: string
+}
+const hours = col as Extract<Column, { type: 'hours' }> & {
+  _hours?: { days: string; open: string; close: string }[]
+}
+const brand = col as Extract<Column, { type: 'brand' }> & {
+  _name?:      string
+  _tagline?:   string
+  _instagram?: string
+  _facebook?:  string
+}
+const nav  = col as Extract<Column, { type: 'nav' }>
+const cta  = col as Extract<Column, { type: 'cta' }>
+const text = col as Extract<Column, { type: 'text' }>
+
+// Heading level for content columns — set in site.json, defaults to h2
+const headingTag = isContent ? content.headingLevel ?? 'h2' : 'h2'
+const headingClass = `col-headline col-headline--${headingTag}`;
+---
+
+{/* ── CONTENT ──────────────────────────────────────────────────
+  * Headline renders at the heading level set in site.json.
+  * Default is h2 — Hero sets h1 in its column definition.
+  * textAlign controls both text-align and flex align-items.
+  */
+}
+
+{/* ── IMAGE ─────────────────────────────────────────────────── */}
+{isImage && (
+  <div class="col-image">
+    <ImageFactory
+      src={image.image.src ?? ''}
+      alt={image.image.alt}
+      fit={image.image.fit}
+      sizes={image.image.sizes}
+      eager={eager}
+    />
+  </div>
+)}
+
+{/* ── BLANK ─────────────────────────────────────────────────── */}
+{isBlank && (
+  <div class="col-blank" aria-hidden="true" />
+)}
+
+{/* ── CONTACT ───────────────────────────────────────────────── 
+  * Values injected by loadConfig() via resolveFooter().
+  * Nothing to configure in site.json beyond the heading.
+  */}
+{isContact && (
+  <address class="col-contact">
+    {contact.heading  && <h3 class="col-heading">{contact.heading}</h3>}
+    {contact._phone   && <a href={`tel:${contact._phone}`}     class="col-link">{contact._phone}</a>}
+    {contact._email   && <a href={`mailto:${contact._email}`}  class="col-link">{contact._email}</a>}
+    {contact._address && <p class="col-address">{contact._address}</p>}
+    {contact._mapsUrl && (
+      <a href={contact._mapsUrl} target="_blank" rel="noopener noreferrer" class="col-link">
+        Get directions →
+      </a>
+    )}
+  </address>
+)}
+
+{/* ── HOURS ─────────────────────────────────────────────────── 
+  * Hours injected by loadConfig() from business.hours.
+  */}
+{isHours && (
+  <div class="col-hours">
+    {hours.heading && <h3 class="col-heading">{hours.heading}</h3>}
+    {hours._hours && hours._hours.length > 0 ? (
+      <dl class="col-hours-list">
+        {hours._hours.map(h => (
+          <>
+            <dt class="col-hours-day">{h.days}</dt>
+            <dd class="col-hours-time">{h.open} – {h.close}</dd>
+          </>
+        ))}
+      </dl>
+    ) : (
+      <p class="col-muted">Hours not set.</p>
+    )}
+  </div>
+)}
+
+{/* ── BRAND ─────────────────────────────────────────────────── 
+  * Name, tagline, and social injected by loadConfig().
+  */}
+{isBrand && (
+  <div class="col-brand">
+    {brand.heading    && <h3 class="col-heading">{brand.heading}</h3>}
+    {brand._name      && <p class="col-brand-name">{brand._name}</p>}
+    {brand._tagline   && <p class="col-brand-tagline">{brand._tagline}</p>}
+    {(brand._instagram || brand._facebook) && (
+      <div class="col-brand-social">
+        {brand._instagram && (
+          <a href={brand._instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+        )}
+        {brand._facebook && (
+          <a href={brand._facebook} target="_blank" rel="noopener noreferrer">Facebook</a>
+        )}
+      </div>
+    )}
+  </div>
+)}
+
+{/* ── NAV ───────────────────────────────────────────────────── */}
+{isNav && (
+  <div class="col-nav">
+    {nav.heading && <h3 class="col-heading">{nav.heading}</h3>}
+    <ul class="col-nav-list" role="list">
+      {nav.links.map(link => (
+        <li>
+          <a href={link.href ?? '#'} class="col-link">{link.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+{/* ── CTA ───────────────────────────────────────────────────── */}
+{isCta && (
+  <div class="col-cta">
+    {cta.heading && <h3 class="col-heading">{cta.heading}</h3>}
+    {cta.text    && <p  class="col-text">{cta.text}</p>}
+    <ButtonCta {...cta.button} />
+  </div>
+)}
+
+{/* ── TEXT ──────────────────────────────────────────────────── */}
+{isText && (
+  <div class="col-text-block">
+    {text.heading && <h3 class="col-heading">{text.heading}</h3>}
+    <p class="col-text">{text.content}</p>
+  </div>
+)}
+
+{isContent && (
+  <div class:list={['col-content', `text-${content.textAlign}`]}>
+    {content.headline && (
+      <>
+        {headingTag === 'h1' && (
+          <h1 class={headingClass}>{content.headline}</h1>
+        )}
+        {headingTag === 'h2' && (
+          <h2 class={headingClass}>{content.headline}</h2>
+        )}
+        {headingTag === 'h3' && (
+          <h3 class={headingClass}>{content.headline}</h3>
+        )}
+        {headingTag === 'h4' && (
+          <h4 class={headingClass}>{content.headline}</h4>
+        )}
+        {headingTag === 'h5' && (
+          <h5 class={headingClass}>{content.headline}</h5>
+        )}
+        {headingTag === 'h6' && (
+          <h6 class={headingClass}>{content.headline}</h6>
+        )}
+      </>
+    )}
+
+    {content.subheadline && <p class="col-subheadline">{content.subheadline}</p>}
+    {content.text && <p class="col-text">{content.text}</p>}
+    {content.cta && <ButtonCta {...content.cta} />}
+  </div>
+)}
+
+<style>
+  /* ── CONTENT ──────────────────────────────────────────────── */
+  .col-content {
+    display:        flex;
+    flex-direction: column;
+  }
+  .text-left   { align-items: flex-start; text-align: left; }
+  .text-center { align-items: center;     text-align: center; }
+  .text-right  { align-items: flex-end;   text-align: right; }
+
+  /*
+   * col-headline is unstyled here intentionally.
+   * The heading element (h1-h4) is set from site.json.
+   * Base.astro sets font-family on all headings globally.
+   * Size comes from the section component's own style override:
+   *   Hero  → var(--text-h1)
+   *   Other → var(--text-h2)  (set by the section component)
+   */
+  .col-headline {
+    margin: 0 0 var(--space-sm);
+    color:  var(--color-text);
+  }
+
+  .col-subheadline {
+    font-size:   var(--text-h3);
+    color:       var(--color-text);
+    margin:      0 0 var(--space-sm);
+    line-height: var(--leading-body);
+  }
+
+  .col-text {
+    font-size:   var(--text-body);
+    color:       var(--color-text);
+    margin:      0 0 var(--space-lg);
+    line-height: var(--leading-body);
+  }
+
+  /* ── IMAGE ────────────────────────────────────────────────── */
+  .col-image {
+    display:       flex;
+    overflow:      hidden;
+    border-radius: var(--radius-md);
+    width:         100%;
+    height:        100%;
+  }
+
+  /* ── BLANK ────────────────────────────────────────────────── */
+  .col-blank { flex: 1; }
+
+  /* ── SHARED HEADING ───────────────────────────────────────── */
+  .col-heading {
+    font-size: var(--text-h3);
+    color:     var(--color-text);
+    margin:    0 0 var(--space-md);
+  }
+
+  /* ── SHARED LINK ──────────────────────────────────────────── */
+  .col-link {
+    font-size:       var(--text-body);
+    color:           var(--color-text);
+    text-decoration: none;
+    display:         block;
+  }
+  .col-link:hover { opacity: 0.7; }
+
+  /* ── CONTACT ──────────────────────────────────────────────── */
+  .col-contact {
+    font-style:     normal;
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-xs);
+  }
+  .col-address {
+    font-size:   var(--text-body);
+    color:       var(--color-text);
+    margin:      0;
+    line-height: var(--leading-body);
+  }
+
+  /* ── HOURS ────────────────────────────────────────────────── */
+  .col-hours-list {
+    display:               grid;
+    grid-template-columns: auto 1fr;
+    gap:                   var(--space-xs) var(--space-lg);
+    margin:                0;
+    padding:               0;
+  }
+  .col-hours-day,
+  .col-hours-time {
+    font-size: var(--text-body);
+    color:     var(--color-text);
+    margin:    0;
+  }
+  .col-hours-day { font-weight: 500; }
+
+  /* ── BRAND ────────────────────────────────────────────────── */
+  .col-brand {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-sm);
+  }
+  .col-brand-name {
+    font-size:   var(--text-h3);
+    font-weight: 700;
+    color:       var(--color-text);
+    margin:      0;
+  }
+  .col-brand-tagline {
+    font-size:   var(--text-body);
+    color:       var(--color-text);
+    margin:      0;
+    line-height: var(--leading-body);
+  }
+  .col-brand-social {
+    display: flex;
+    gap:     var(--space-md);
+  }
+  .col-brand-social a {
+    font-size:       var(--text-small);
+    color:           var(--color-text);
+    text-decoration: none;
+  }
+  .col-brand-social a:hover { opacity: 0.7; }
+
+  /* ── NAV ──────────────────────────────────────────────────── */
+  .col-nav-list {
+    list-style:     none;
+    padding:        0;
+    margin:         0;
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-sm);
+  }
+
+  /* ── CTA ──────────────────────────────────────────────────── */
+  .col-cta {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-md);
+  }
+
+  /* ── TEXT BLOCK ───────────────────────────────────────────── */
+  .col-text-block {
+    display:        flex;
+    flex-direction: column;
+    gap:            var(--space-sm);
+  }
+
+  /* ── MUTED ────────────────────────────────────────────────── */
+  .col-muted {
+    font-size: var(--text-small);
+    opacity:   0.4;
+    margin:    0;
+  }
+
+  .col-headline--h1 {
+  font-size: var(--text-h1);
+  line-height: 1.05;
+}
+
+.col-headline--h2 {
+  font-size: var(--text-h2);
+  line-height: 1.15;
+}
+
+.col-headline--h3 {
+  font-size: var(--text-h3);
+  line-height: 1.2;
+}
+
+.col-headline--h4,
+.col-headline--h5,
+.col-headline--h6 {
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+}
+</style>

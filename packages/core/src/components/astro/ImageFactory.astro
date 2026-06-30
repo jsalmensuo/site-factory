@@ -1,0 +1,32 @@
+---
+// ImageFactory.astro
+// Handles all image rendering across the system.
+// Falls back to a plain <img> for remote/dynamic src strings,
+// and adds sane defaults for sizing and lazy loading.
+
+interface Props {
+  src:     string
+  alt:     string
+  fit?:    'cover' | 'contain' | 'auto'
+  sizes?:  string   // e.g. "(min-width: 768px) 50vw, 100vw"
+  eager?:  boolean  // true for above-the-fold images only
+}
+
+const { src, alt, fit = 'cover', sizes = '100vw', eager = false } = Astro.props
+---
+
+<img
+  src={src}
+  alt={alt}
+  sizes={sizes}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  class:list={['img', `img--${fit}`]}
+/>
+
+<style>
+  .img         { width: 100%; height: 100%; display: block; }
+  .img--cover  { object-fit: cover; }
+  .img--contain { object-fit: contain; }
+  .img--auto   { object-fit: none; }
+</style>

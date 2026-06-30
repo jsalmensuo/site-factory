@@ -1,0 +1,72 @@
+---
+/**
+ * SectionRenderer.astro
+ * packages/core/src/components/SectionRenderer.astro
+ *
+ * Routes a resolved section object to the correct component.
+ *
+ * ADDING A NEW COMPONENT — two lines only:
+ *   1. Import it below
+ *   2. Add one render line in the template
+ *   Nothing else changes anywhere.
+ *
+ * NEVER:
+ *   - Add logic here beyond routing
+ *   - Pass business as a prop — sections don't need it
+ *   - Handle missing components silently — warn loudly
+ */
+
+import type {
+  Section,
+  HeroSection,
+  CTASection,
+  ServicesSection,
+  PricingSection,
+  HoursSection,
+  ContactFormSection,
+  MapSection,
+  RichTextSection,
+} from '../lib/schema'
+
+import Hero        from './astro/Hero.astro'
+
+import Services    from './astro/Services.astro'
+
+import Hours       from './astro/Hours.astro'
+
+import Map         from './astro/Map.astro'
+
+import ContactForm  from './islands/ContactForm'
+
+
+interface Props {
+  section: Section
+}
+
+const { section } = Astro.props
+
+if (!section?.component) {
+  console.warn('SectionRenderer: received a section without a component field', section)
+}
+---
+
+<!-- Astro components -->
+
+{section.component === 'Hero'        && <Hero        section={section as HeroSection} />}
+
+{section.component === 'Services'    && <Services    section={section as ServicesSection} />}
+
+{section.component === 'Hours'       && <Hours       section={section as HoursSection} />}
+
+{section.component === 'Map'         && <Map         section={section as MapSection} />}
+
+
+<!-- Island components -->
+
+{section.component === 'ContactForm' && (
+  <ContactForm
+    client:load
+    title={section.title}
+    actionUrl={section.actionUrl}
+  />
+)}

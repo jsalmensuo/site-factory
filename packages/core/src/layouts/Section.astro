@@ -1,0 +1,100 @@
+---
+/**
+ * Section.astro
+ *
+ * The outermost shell of every section component.
+ * Handles: background (color / image / none), min-height, vertical padding.
+ *
+ * Components never write <section> themselves — they always use this.
+ * All values arrive fully resolved from loadConfig(); this component
+ * never imports from resolver.ts or reads business.*.
+ *
+ * Usage:
+ *   <Section background={section.background} layout={section.layout}>
+ *     ...
+ *   </Section>
+ */
+
+import type { Background, Layout } from '../lib/schema'
+
+interface Props {
+  background: Background
+  layout:     Layout
+  id?:        string   // optional anchor for nav links
+  class?:     string   // extra classes from the section component if needed
+}
+
+const { background, layout, id, class: className = '' } = Astro.props
+
+// ── MIN-HEIGHT ──────────────────────────────────────────────────────────────
+const minHeightMap: Record<Layout['minHeight'], string> = {
+  full:    '100svh',
+  medium:  '60svh',
+  compact: 'auto',
+  auto:    'auto',
+}
+const minHeight = minHeightMap[layout.minHeight]
+
+// ── BACKGROUND ──────────────────────────────────────────────────────────────
+// All values (src, color) are already resolved strings from loadConfig().
+// We only build the inline style — no resolver calls here.
+
+let bgStyle    = ''
+let overlayStyle = ''
+let hasBgImage = false
+
+if (background.type === 'color') {
+  bgStyle = `background-color: ${background.value};`
+}
+
+if (background.type === 'image') {
+  hasBgImage  = true
+  const fit   = background.fit === 'contain' ? 'contain' : 'cover'
+  bgStyle     = `background-image: url('${background.src}'); background-size: ${fit}; background-position: center;`
+  overlayStyle = `opacity: ${background.overlay};`
+}
+
+const sectionStyle = `min-height: ${minHeight}; ${bgStyle}`
+---
+
+<section
+  id={id}
+  style={sectionStyle}
+  class:list={['section', className]}
+>
+  {hasBgImage && (
+    <div class="section__overlay" style={overlayStyle} aria-hidden="true" />
+  )}
+
+  {/* Content sits above the overlay via position: relative on the slot wrapper */}
+  <div class="section__content">
+    <slot />
+  </div>
+</section>
+
+<style>
+  /*
+   * All spacing values come from tokens.css.
+   * Never hardcode px values here.
+   */
+  .section {
+    position:   relative;
+    width:      100%;
+    padding:    var(--py-section) 0;
+    box-sizing: border-box;
+  }
+
+  /* Full-bleed background image overlay — pure black, opacity set inline */
+  .section__overlay {
+    position: absolute;
+    inset:    0;
+    background-color: #000;
+    pointer-events:   none;
+  }
+
+  /* Lifts content above the overlay */
+  .section__content {
+    position: relative;
+    z-index:  1;
+  }
+</style>

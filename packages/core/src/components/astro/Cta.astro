@@ -1,0 +1,41 @@
+---
+/**
+ * CTA.astro
+ * packages/core/src/components/astro/CTA.astro
+ *
+ * Container component — columns rendered via ColumnRenderer.
+ * Typically a single content column with a primary button.
+ * Background defaults to primary color from theme.
+ */
+
+import type { CTASection, Column } from '../../lib/schema'
+import Section        from '../../layouts/Section.astro'
+import Container      from '../../layouts/Container.astro'
+import Layout         from '../../layouts/Layout.astro'
+import ColumnRenderer from './ColumnRenderer.astro'
+
+interface Props {
+  section: CTASection
+}
+
+const { section }                     = Astro.props
+const { background, layout, columns } = section
+---
+
+<Section background={background} layout={layout}>
+  <Container>
+    <Layout type={layout.type} gap={layout.gap} align={layout.align}>
+      {columns.map((col: Column) => (
+        <ColumnRenderer col={col} eager={false} />
+      ))}
+    </Layout>
+  </Container>
+</Section>
+
+<style>
+  /* CTA headline at h2 scale */
+  :global(.col-headline) {
+    font-size:   var(--text-h2);
+    line-height: 1.15;
+  }
+</style>

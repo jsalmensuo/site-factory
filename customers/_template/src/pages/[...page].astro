@@ -1,0 +1,45 @@
+---
+import { loadConfig }      from '@factory/core/lib/config'
+import type { ResolvedConfig } from '@factory/core/lib/config'
+import Base                from '@factory/core/layouts/Base.astro'
+import SectionRenderer     from '@factory/core/components/SectionRenderer.astro'
+import rawConfig           from '../../site.json'
+
+// ── STATIC PATHS ──────────────────────────────────────────────
+// loadConfig() is called separately here and in the component body.
+// This is correct — getStaticPaths runs in an isolated scope in Astro
+// and cannot share variables with the component body.
+export async function getStaticPaths() {
+  const config = loadConfig(rawConfig)
+
+  return Object.entries(config.pages)
+    .filter(([_, page]) => page !== undefined)
+    .map(([key]) => ({
+      params: { page: key === 'home' ? undefined : key }
+    }))
+}
+
+// ── COMPONENT BODY ────────────────────────────────────────────
+const config  = loadConfig(rawConfig)
+const pageKey = Astro.params.page ?? 'home'
+const pageData = config.pages[pageKey]
+
+if (!pageData) {
+  return new Response(null, { status: 404 })
+}
+
+// mergedSeo is always present — ResolvedConfig guarantees it
+const { mergedSeo, sections } = pageData
+---
+
+<Base
+  theme={config.theme}
+  seo={config.seo}
+  nav={config.nav}
+  footer={config.footer}
+  pageSeo={mergedSeo}
+>
+  {sections.map(section => (
+    <SectionRenderer section={section} />
+  ))}
+</Base>
